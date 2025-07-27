@@ -1,0 +1,7 @@
+DEBUG 2025-07-27 19:41:56,424 utils (0.001) 
+            SELECT name, type FROM sqlite_master
+            WHERE type in ('table', 'view') AND NOT name='sqlite_sequence'
+            ORDER BY name; args=None; alias=default
+DEBUG 2025-07-27 19:41:56,426 utils (0.000) SELECT "django_migrations"."id", "django_migrations"."app", "django_migrations"."name", "django_migrations"."applied" FROM "django_migrations"; args=(); alias=default
+DEBUG 2025-07-27 19:42:45,043 utils (0.001) SELECT COUNT(*) AS "__count" FROM "task_manager_category" WHERE NOT "task_manager_category"."is_deleted"; args=(); alias=default
+DEBUG 2025-07-27 19:42:45,045 utils (0.000) SELECT "task_manager_category"."id", "task_manager_category"."name", "task_manager_category"."is_deleted", "task_manager_category"."deleted_at" FROM "task_manager_category" WHERE NOT "task_manager_category"."is_deleted" ORDER BY "task_manager_category"."name" ASC LIMIT 6; args=(); alias=default
