@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.utils import timezone
 
 from .managers import SoftDeleteManager
@@ -21,6 +22,7 @@ class Task(models.Model):
     deadline = models.DateTimeField(verbose_name='Дедлайн', null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
     publish_date = models.DateField(verbose_name='Дата публикации')
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
         return f"{self.title} ({self.publish_date})"
@@ -49,6 +51,7 @@ class SubTask(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES)
     deadline = models.DateTimeField(verbose_name='Дедлайн', null=False, blank=False)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=False, blank=True)
 
 
     def __str__(self):

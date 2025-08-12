@@ -11,6 +11,7 @@ from rest_framework import status
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.decorators import action
 from .models import Task, SubTask, Category
+from .permissions import IsOwner
 from .serializer import (CategorySerializer, SubTaskDetailSerializer, TaskSerializer,
                          TaskCreateSerializer, TaskDetailSerializer,
                          SubTaskCreateSerializer, CategoryCreateSerializer)
@@ -95,7 +96,7 @@ def task_stats(request):
 class TaskDetailAPIView(RetrieveAPIView):
     queryset = Task.objects.all()
     serializer_class = TaskDetailSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsOwner]
 
 
 
@@ -229,6 +230,9 @@ class FilteredSubTaskListApiView(ListAPIView):
 class TaskListCreateAPIView(ListCreateAPIView):
     serializer_class = TaskCreateSerializer
     permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     search_fields = ['title', 'description']
