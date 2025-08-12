@@ -17,17 +17,34 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework import permissions
+from drf_yasg.views import get_schema_view
+from drf_yasg import openapi
 from myproject.views import TaskView, TaskDetailAPIView,  SubTaskListCreateAPIView, SubTaskDetailUpdateDeleteView
 from myproject import views
 
 
 
-
+schema_view = get_schema_view(
+    openapi.Info(
+        title="Task API",
+        default_version='v1',
+        description="Документация API: JWT, пермишены, пагинация",
+    ),
+    public=True,
+    permission_classes=[permissions.AllowAny],
+)
 urlpatterns = [
     path('admin/', admin.site.urls),
-    # path('', include('myproject.urls')),
-
-     path('tasks/', include('myproject.urls')),
+     path('api/', include('myproject.urls')),
+    path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
+     # path('tasks/', include('myproject.urls')),
+# Настройки URL для получения JWT
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+# Настройки URL для получения JWT
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+]
     # path('tasks/<int:pk>/', TaskDetailAPIView.as_view(), name='task-detail'),
     # path('subtasks/', SubTaskListCreateView.as_view(), name='subtask-list-create'),
     # path('subtasks/<int:pk>/', SubTaskDetailUpdateDeleteView.as_view(), name='subtask-detail-update-delete'),
@@ -37,7 +54,7 @@ urlpatterns = [
     # path('api/v1/tasks/', include('myproject.urls')),
 
 
-      ]
+
 # from django.contrib import admin
 # from django.urls import path, include
 #

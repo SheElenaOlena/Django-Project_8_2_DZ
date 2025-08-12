@@ -21,6 +21,8 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
+from rest_framework.decorators import permission_classes
 
 
 
@@ -35,6 +37,8 @@ def home_view(request):
 
 
 @api_view(['POST'])
+@permission_classes([IsAuthenticated])
+
 def task_create(request):
     serializer = TaskCreateSerializer(data=request.data)
     if serializer.is_valid():
@@ -45,12 +49,16 @@ def task_create(request):
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
+
 def task_list(request):
     tasks = Task.objects.all()
     serializer = TaskCreateSerializer(tasks, many=True)
     return Response(serializer.data)
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
+
 def task_detail(request, pk):
     try:
         task = Task.objects.get(pk=pk)
@@ -62,12 +70,16 @@ def task_detail(request, pk):
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
+
 def task_count(request):
     count = Task.objects.count()
     return Response({'total_tasks': count})
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
+
 def task_stats(request):
     now = timezone.now()
     stats = {
@@ -83,12 +95,14 @@ def task_stats(request):
 class TaskDetailAPIView(RetrieveAPIView):
     queryset = Task.objects.all()
     serializer_class = TaskDetailSerializer
+    permission_classes = [IsAuthenticated]
 
 
 
 class TaskRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Task.objects.all()
     serializer_class = TaskDetailSerializer
+    permission_classes = [IsAuthenticated]
 
 
 
@@ -109,6 +123,7 @@ class TaskRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
 class SubTaskListCreateAPIView(ListCreateAPIView):
     queryset = SubTask.objects.all()
     serializer_class = SubTaskCreateSerializer
+    permission_classes = [IsAuthenticated]
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ['status', 'deadline']
@@ -176,6 +191,7 @@ class SubTaskListApiView(ListAPIView):
     """Пагинация подзадач с сортировкой по убыванию даты"""
     serializer_class = SubTaskDetailSerializer
     pagination_class = SubTaskPagination
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         parent_id = self.request.query_params.get('parent_task_id')
@@ -189,6 +205,7 @@ class SubTaskListApiView(ListAPIView):
 class FilteredSubTaskListApiView(ListAPIView):
     serializer_class = SubTaskDetailSerializer
     pagination_class = SubTaskPagination
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         """query-параметры запроса.
@@ -211,6 +228,7 @@ class FilteredSubTaskListApiView(ListAPIView):
 
 class TaskListCreateAPIView(ListCreateAPIView):
     serializer_class = TaskCreateSerializer
+    permission_classes = [IsAuthenticated]
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     search_fields = ['title', 'description']
@@ -247,6 +265,7 @@ class CategoryRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
 class CategoryViewSet(ModelViewSet):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
+    permission_classes = [IsAdminUser]
     """кастомный метод count_tasks
          используя декоратор @action для подсчета количества задач,
           связанных с каждой категорией."""
